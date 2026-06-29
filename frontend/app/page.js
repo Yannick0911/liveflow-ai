@@ -34,47 +34,46 @@ export default function CataloguePage() {
   };
 
   return (
-    <main className="p-6 max-w-md mx-auto min-h-[80vh]">
-      <header className="mb-6 pt-4">
-        <h1 className="text-2xl font-serif font-medium tracking-tight">Catalogue</h1>
-        <p className="text-sm text-gray-400 mt-1">Gestion de vos stocks en direct</p>
+    <main className="p-4 max-w-md mx-auto min-h-[80vh]">
+      <header className="mb-6 pt-6 flex flex-col gap-1">
+        <h1 className="text-3xl font-extrabold tracking-tight text-gray-900">Catalogue</h1>
+        <p className="text-sm font-medium text-gray-500">Gestion de vos stocks en direct</p>
       </header>
 
-      <section className="pb-24">
-        {/* Intégration du composant d'Upload épuré */}
+      <section className="pb-28">
         <AddProductForm onProductAdded={fetchProduits} />
 
         {loading ? (
-          <div className="text-center text-sm text-gray-500 mt-10">Synchronisation du catalogue...</div>
+          <div className="text-center text-sm font-medium text-gray-500 mt-10">Synchronisation du catalogue...</div>
         ) : produits.length > 0 ? (
           <div className="grid grid-cols-2 gap-4">
             {produits.map((produit) => (
               <article 
                 key={produit.id} 
-                className={`flex flex-col border rounded-xl overflow-hidden bg-surface transition-all ${
+                className={`flex flex-col bg-white rounded-2xl shadow-sm overflow-hidden transition-all border border-gray-100 ${
                   produit.quantite_disponible === 0 
-                    ? 'opacity-50 border-gray-700 grayscale-[30%]' 
-                    : 'border-border'
+                    ? 'opacity-60 grayscale-[50%]' 
+                    : ''
                 }`}
               >
-                <div className="w-full aspect-square bg-[#1a1a1a] flex items-center justify-center border-b border-border">
+                <div className="w-full aspect-square bg-gray-50 flex items-center justify-center border-b border-gray-50">
                   {produit.image_url ? (
                     <img src={produit.image_url} alt={produit.nom_produit} className="w-full h-full object-cover" />
                   ) : (
-                    <ShoppingBag size={24} className="text-gray-600" strokeWidth={1} />
+                    <ShoppingBag size={32} className="text-gray-300" strokeWidth={1.5} />
                   )}
                 </div>
                 
-                <div className="p-3 flex flex-col flex-1">
-                  <h2 className="text-sm font-medium text-foreground line-clamp-1">{produit.nom_produit}</h2>
+                <div className="p-4 flex flex-col flex-1">
+                  <h2 className="text-sm font-bold text-gray-800 line-clamp-1 mb-1">{produit.nom_produit}</h2>
                   
-                  <div className="mt-2 flex items-center justify-between text-xs mt-auto">
-                    <div className="flex items-center gap-1 font-semibold text-accent">
+                  <div className="mt-auto flex flex-col gap-1">
+                    <div className="text-lg font-extrabold text-accent">
                       {formatPrice(produit.prix)}
                     </div>
-                    <div className={`flex items-center gap-1 ${produit.quantite_disponible === 0 ? 'text-red-400' : 'text-gray-400'}`}>
-                      <Box size={10} />
-                      <span>{produit.quantite_disponible}</span>
+                    <div className={`flex items-center gap-1.5 text-xs font-semibold ${produit.quantite_disponible === 0 ? 'text-red-500' : 'text-gray-500'}`}>
+                      <Box size={14} strokeWidth={2.5} />
+                      <span>{produit.quantite_disponible} en stock</span>
                     </div>
                   </div>
                 </div>
@@ -82,9 +81,12 @@ export default function CataloguePage() {
             ))}
           </div>
         ) : (
-          <div className="border border-border bg-surface rounded-xl p-8 flex flex-col items-center justify-center text-center opacity-60 border-dashed mt-4">
-            <ShoppingBag size={32} strokeWidth={1} className="text-gray-500 mb-3" />
-            <span className="text-sm text-gray-400">Aucun produit<br />dans la base de données</span>
+          <div className="bg-white rounded-2xl p-8 flex flex-col items-center justify-center text-center shadow-sm border border-gray-100 mt-4">
+            <div className="bg-blue-50 w-16 h-16 rounded-full flex items-center justify-center mb-4">
+              <ShoppingBag size={32} strokeWidth={1.5} className="text-blue-600" />
+            </div>
+            <span className="text-base font-bold text-gray-800">Aucun produit</span>
+            <span className="text-sm text-gray-500 mt-1">Ajoutez votre premier article.</span>
           </div>
         )}
       </section>

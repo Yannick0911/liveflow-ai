@@ -3,9 +3,9 @@
 @tailwind utilities;
 
 :root {
-  --foreground-rgb: 255, 255, 255;
-  --background-start-rgb: 10, 10, 10;
-  --background-end-rgb: 10, 10, 10;
+  --foreground-rgb: 15, 23, 42; /* slate-900 */
+  --background-start-rgb: 248, 250, 252; /* slate-50 */
+  --background-end-rgb: 248, 250, 252;
 }
 
 body {
@@ -15,7 +15,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Styles pour cacher la barre de scroll tout en gardant le défilement actif (particulièrement utile sur PWA mobile) */
+/* Cacher scrollbar pour la PWA Mobile */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

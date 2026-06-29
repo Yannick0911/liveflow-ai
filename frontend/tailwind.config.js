@@ -7,20 +7,20 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        background: "#0a0a0a", // Noir profond
-        foreground: "#ffffff", // Blanc pur
-        surface: "#171717", // Gris très sombre pour les cartes
-        surfaceHover: "#262626",
-        border: "#333333", // Lignes de séparation fines
+        background: "#f8fafc", // slate-50 - lumineux
+        foreground: "#0f172a", // slate-900 - texte très lisible
+        surface: "#ffffff", // white - cartes
+        surfaceHover: "#f1f5f9", // slate-100
+        border: "#e2e8f0", // slate-200
         accent: {
-          DEFAULT: "#059669", // Vert émeraude lourd (thème e-commerce premium)
-          hover: "#047857",
-          light: "#10b981",
+          DEFAULT: "#2563eb", // blue-600 - vibrant e-commerce
+          hover: "#1d4ed8", // blue-700
+          light: "#dbeafe", // blue-100
         }
       },
       fontFamily: {
-        sans: ['var(--font-inter)', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
-        serif: ['var(--font-playfair)', 'ui-serif', 'Georgia', 'Cambria', 'Times New Roman', 'Times', 'serif'],
+        sans: ['var(--font-inter)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        serif: ['var(--font-playfair)', 'ui-serif', 'serif'],
       }
     },
   },
