@@ -74,7 +74,7 @@
       "parameters": {
         "text": "={{ $json.body.entry[0].changes[0].value.messages[0].text.body }}",
         "options": {
-          "systemMessage": "Tu es l'assistant virtuel d'une boutique e-commerce à Abidjan. Ton rôle est de vérifier les stocks, proposer les tailles, et finaliser les ventes de manière polie et directe. Règle absolue : n'utilise sous aucun prétexte le moindre émoji dans tes réponses."
+          "systemMessage": "Tu es l'assistant de vente de la boutique. Règle 1 : Aucune utilisation d'émoji. Règle 2 : Tu ne dois jamais inventer un prix ou un stock. Avant de répondre à une question sur un article, utilise l'outil 'Consulter_Stock' pour obtenir la vérité terrain de la base de données. Si le stock est à 0, annonce que le produit est en rupture."
         }
       },
       "id": "a4d31ecf-149f-4db3-ae5e-2f228bdf0e56",
@@ -82,6 +82,41 @@
       "type": "n8n-nodes-langchain.agent",
       "typeVersion": 1,
       "position": [ 850, 200 ]
+    },
+    {
+      "parameters": {
+        "name": "Consulter_Stock",
+        "description": "Utilise cet outil obligatoirement pour vérifier le prix, la taille et la disponibilité d'un produit lorsqu'un client le demande. Fournis le nom du produit en paramètre.",
+        "method": "GET",
+        "url": "https://[YOUR_SUPABASE_URL].supabase.co/rest/v1/produits",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "[YOUR_SUPABASE_ANON_KEY]"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer [YOUR_SUPABASE_ANON_KEY]"
+            }
+          ]
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "nom_produit",
+              "value": "=ilike.*{{$fromAI('query')}}*"
+            }
+          ]
+        }
+      },
+      "id": "5285ea9a-05a8-4456-9799-eb0c8cf86055",
+      "name": "Consulter_Stock",
+      "type": "n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1,
+      "position": [ 850, 450 ]
     }
   ],
   "connections": {
@@ -114,6 +149,17 @@
             "node": "Agent IA",
             "type": "main",
             "index": 0
+          }
+        ]
+      ]
+    },
+    "Consulter_Stock": {
+      "main": [
+        [
+          {
+            "node": "Agent IA",
+            "type": "main",
+            "index": 1
           }
         ]
       ]
