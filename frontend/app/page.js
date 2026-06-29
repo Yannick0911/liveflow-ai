@@ -1,26 +1,93 @@
-import { ShoppingBag, Plus } from 'lucide-react';
+"use client";
+
+import { useState, useEffect } from 'react';
+import { ShoppingBag, Plus, Box } from 'lucide-react';
+import { supabase } from '../../lib/supabase';
 
 export default function CataloguePage() {
+  const [produits, setProduits] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchProduits();
+  }, []);
+
+  const fetchProduits = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('produits')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+      setProduits(data || []);
+    } catch (error) {
+      console.error('Erreur lors du chargement du catalogue:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const formatPrice = (priceInCents) => {
+    return (priceInCents / 100).toLocaleString('fr-FR', { style: 'currency', currency: 'XOF' }).replace('XOF', 'FCFA');
+  };
+
   return (
-    <main className="p-6 max-w-md mx-auto">
-      {/* En-tête du catalogue */}
+    <main className="p-6 max-w-md mx-auto min-h-[80vh]">
       <header className="mb-8 pt-4 flex justify-between items-center">
         <div>
           <h1 className="text-2xl font-serif font-medium tracking-tight">Catalogue</h1>
-          <p className="text-sm text-gray-400 mt-1">Gestion de vos stocks</p>
+          <p className="text-sm text-gray-400 mt-1">Gestion de vos stocks en direct</p>
         </div>
         <button className="bg-accent hover:bg-accent-hover text-white p-3 rounded-full transition-transform active:scale-95 shadow-lg shadow-accent/20">
           <Plus size={20} strokeWidth={2} />
         </button>
       </header>
 
-      {/* Grille de produits (État vide) */}
-      <section className="grid grid-cols-2 gap-4">
-        {/* Skeleton / Composant vide avec bordure fine */}
-        <div className="border border-border bg-surface rounded-xl p-4 flex flex-col items-center justify-center text-center aspect-square opacity-60 border-dashed">
-          <ShoppingBag size={32} strokeWidth={1} className="text-gray-500 mb-3" />
-          <span className="text-xs text-gray-400">Aucun produit<br />pour l'instant</span>
-        </div>
+      <section className="pb-24">
+        {loading ? (
+          <div className="text-center text-sm text-gray-500 mt-10">Synchronisation du catalogue...</div>
+        ) : produits.length > 0 ? (
+          <div className="grid grid-cols-2 gap-4">
+            {produits.map((produit) => (
+              <article 
+                key={produit.id} 
+                className={`flex flex-col border rounded-xl overflow-hidden bg-surface transition-all ${
+                  produit.quantite_disponible === 0 
+                    ? 'opacity-50 border-gray-700 grayscale-[30%]' 
+                    : 'border-border'
+                }`}
+              >
+                <div className="w-full aspect-square bg-[#1a1a1a] flex items-center justify-center border-b border-border">
+                  {produit.image_url ? (
+                    <img src={produit.image_url} alt={produit.nom_produit} className="w-full h-full object-cover" />
+                  ) : (
+                    <ShoppingBag size={24} className="text-gray-600" strokeWidth={1} />
+                  )}
+                </div>
+                
+                <div className="p-3 flex flex-col flex-1">
+                  <h2 className="text-sm font-medium text-foreground line-clamp-1">{produit.nom_produit}</h2>
+                  
+                  <div className="mt-2 flex items-center justify-between text-xs mt-auto">
+                    <div className="flex items-center gap-1 font-semibold text-accent">
+                      {formatPrice(produit.prix)}
+                    </div>
+                    <div className={`flex items-center gap-1 ${produit.quantite_disponible === 0 ? 'text-red-400' : 'text-gray-400'}`}>
+                      <Box size={10} />
+                      <span>{produit.quantite_disponible}</span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="border border-border bg-surface rounded-xl p-8 flex flex-col items-center justify-center text-center opacity-60 border-dashed mt-4">
+            <ShoppingBag size={32} strokeWidth={1} className="text-gray-500 mb-3" />
+            <span className="text-sm text-gray-400">Aucun produit<br />dans la base de données</span>
+          </div>
+        )}
       </section>
     </main>
   );
