@@ -1,25 +1,37 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { ShoppingBag, Box } from 'lucide-react';
+import { ShoppingBag, Box, AlertTriangle } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import AddProductForm from '../components/AddProductForm';
 
 export default function CataloguePage() {
   const [produits, setProduits] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState(null);
 
   const fetchProduits = async () => {
     try {
+      setLoading(true);
+      setFetchError(null);
+      
       const { data, error } = await supabase
         .from('produits')
         .select('*')
         .order('created_at', { ascending: false });
 
-      if (error) throw error;
+      console.log("Debug Supabase - Data:", data, "Error:", error);
+
+      if (error) {
+        setFetchError(error);
+        return; // Arrêter l'exécution ici en cas d'erreur API
+      }
+      
       setProduits(data || []);
-    } catch (error) {
-      console.error('Erreur lors du chargement du catalogue:', error);
+    } catch (err) {
+      console.error('Erreur lors du chargement du catalogue:', err);
+      // Capture les erreurs réseau (CORS, offline...)
+      setFetchError({ message: err.message || "Erreur inconnue lors du fetch." });
     } finally {
       setLoading(false);
     }
@@ -45,6 +57,18 @@ export default function CataloguePage() {
 
         {loading ? (
           <div className="text-center text-sm font-medium text-gray-500 mt-10">Synchronisation du catalogue...</div>
+        ) : fetchError ? (
+          <div className="bg-red-50 border border-red-500 rounded-2xl p-6 shadow-sm mt-4">
+            <div className="flex items-center gap-3 mb-3 text-red-700">
+              <AlertTriangle size={24} strokeWidth={2.5} />
+              <h2 className="text-base font-bold">Erreur Supabase</h2>
+            </div>
+            <div className="text-sm text-red-700 font-medium break-words space-y-1">
+              <p><strong>Message :</strong> {fetchError.message}</p>
+              {fetchError.details && <p><strong>Détails :</strong> {fetchError.details}</p>}
+              {fetchError.hint && <p><strong>Indice :</strong> {fetchError.hint}</p>}
+            </div>
+          </div>
         ) : produits.length > 0 ? (
           <div className="grid grid-cols-2 gap-4">
             {produits.map((produit) => (
