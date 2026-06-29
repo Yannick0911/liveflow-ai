@@ -1,0 +1,122 @@
+{
+  "name": "LiveFlow AI - Orchestration WhatsApp",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp-incoming",
+        "respondWith": "text",
+        "responseBody": "OK",
+        "options": {}
+      },
+      "id": "3be58dd5-dc46-4b83-a444-245ed6944e8f",
+      "name": "Webhook WhatsApp",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [ 200, 300 ],
+      "webhookId": "liveflow-ai-whatsapp-webhook-id"
+    },
+    {
+      "parameters": {
+        "url": "https://[YOUR_SUPABASE_URL].supabase.co/rest/v1/clients_ecom",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "[YOUR_SUPABASE_ANON_KEY]"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer [YOUR_SUPABASE_ANON_KEY]"
+            }
+          ]
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "select",
+              "value": "bot_actif"
+            },
+            {
+              "name": "telephone",
+              "value": "=eq.{{ $json.body.entry[0].changes[0].value.messages[0].from }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fb21b8f0-1a6a-4b92-b695-1f9c065f4d1e",
+      "name": "Check Supabase Handoff",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [ 400, 300 ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json[0].bot_actif }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "c138b368-21d1-443f-b883-e18ec3f113a7",
+      "name": "Routage Bot vs Humain",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [ 600, 300 ]
+    },
+    {
+      "parameters": {
+        "text": "={{ $json.body.entry[0].changes[0].value.messages[0].text.body }}",
+        "options": {
+          "systemMessage": "Tu es l'assistant virtuel d'une boutique e-commerce à Abidjan. Ton rôle est de vérifier les stocks, proposer les tailles, et finaliser les ventes de manière polie et directe. Règle absolue : n'utilise sous aucun prétexte le moindre émoji dans tes réponses."
+        }
+      },
+      "id": "a4d31ecf-149f-4db3-ae5e-2f228bdf0e56",
+      "name": "Agent IA",
+      "type": "n8n-nodes-langchain.agent",
+      "typeVersion": 1,
+      "position": [ 850, 200 ]
+    }
+  ],
+  "connections": {
+    "Webhook WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Check Supabase Handoff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Supabase Handoff": {
+      "main": [
+        [
+          {
+            "node": "Routage Bot vs Humain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Routage Bot vs Humain": {
+      "main": [
+        [
+          {
+            "node": "Agent IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
