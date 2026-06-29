@@ -13,8 +13,69 @@
       "name": "Webhook WhatsApp",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 1,
-      "position": [ 200, 300 ],
+      "position": [ 0, 300 ],
       "webhookId": "liveflow-ai-whatsapp-webhook-id"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.body.entry[0].changes[0].value.messages[0].image.id }}",
+              "operation": "isNotEmpty"
+            }
+          ]
+        }
+      },
+      "id": "1a2b3c4d-5e6f-7g8h-9i0j-1k2l3m4n5o6p",
+      "name": "Contient_Image",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [ 200, 300 ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://graph.facebook.com/v18.0/{{ $json.body.entry[0].changes[0].value.messages[0].image.id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer {{$env[\"META_API_TOKEN\"]}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2b3c4d5e-6f7g-8h9i-0j1k-2l3m4n5o6p7q",
+      "name": "Get_Media_URL",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [ 400, 150 ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer {{$env[\"META_API_TOKEN\"]}}"
+            }
+          ]
+        },
+        "responseFormat": "file",
+        "dataPropertyName": "data",
+        "options": {}
+      },
+      "id": "3c4d5e6f-7g8h-9i0j-1k2l-3m4n5o6p7q8r",
+      "name": "Telecharger_Image",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [ 600, 150 ]
     },
     {
       "parameters": {
@@ -41,7 +102,7 @@
             },
             {
               "name": "telephone",
-              "value": "=eq.{{ $json.body.entry[0].changes[0].value.messages[0].from }}"
+              "value": "=eq.{{ $('Webhook WhatsApp').item.json.body.entry[0].changes[0].value.messages[0].from }}"
             }
           ]
         },
@@ -51,7 +112,7 @@
       "name": "Check Supabase Handoff",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4,
-      "position": [ 400, 300 ]
+      "position": [ 800, 300 ]
     },
     {
       "parameters": {
@@ -68,20 +129,20 @@
       "name": "Routage Bot vs Humain",
       "type": "n8n-nodes-base.if",
       "typeVersion": 1,
-      "position": [ 600, 300 ]
+      "position": [ 1000, 300 ]
     },
     {
       "parameters": {
-        "text": "={{ $json.body.entry[0].changes[0].value.messages[0].text.body }}",
+        "text": "={{ $('Webhook WhatsApp').item.json.body.entry[0].changes[0].value.messages[0].text.body || 'Image fournie par le client' }}",
         "options": {
-          "systemMessage": "Tu es l'assistant de vente de la boutique. Règle 1 : Aucune utilisation d'émoji. Règle 2 : Tu ne dois jamais inventer un prix ou un stock. Avant de répondre à une question sur un article, utilise l'outil 'Consulter_Stock' pour obtenir la vérité terrain de la base de données. Si le stock est à 0, annonce que le produit est en rupture."
+          "systemMessage": "Tu es l'assistant de vente de la boutique. Règle 1 : Aucune utilisation d'émoji. Règle 2 : Tu ne dois jamais inventer un prix ou un stock. Avant de répondre à une question sur un article, utilise l'outil 'Consulter_Stock' pour obtenir la vérité terrain de la base de données. Si le stock est à 0, annonce que le produit est en rupture. Si une image est fournie en entrée, analyse-la. Utilise ensuite l'outil 'Consulter_Stock' en devinant le nom du produit observé pour vérifier sa disponibilité dans la base de données. Si tu ne trouves pas le produit exact, demande au client de préciser le modèle."
         }
       },
       "id": "a4d31ecf-149f-4db3-ae5e-2f228bdf0e56",
       "name": "Agent IA",
       "type": "n8n-nodes-langchain.agent",
       "typeVersion": 1,
-      "position": [ 850, 200 ]
+      "position": [ 1250, 200 ]
     },
     {
       "parameters": {
@@ -116,7 +177,7 @@
       "name": "Consulter_Stock",
       "type": "n8n-nodes-langchain.toolHttpRequest",
       "typeVersion": 1,
-      "position": [ 850, 450 ]
+      "position": [ 1250, 450 ]
     },
     {
       "parameters": {
@@ -141,7 +202,7 @@
       "name": "Generer_Lien_Paiement",
       "type": "n8n-nodes-langchain.toolHttpRequest",
       "typeVersion": 1,
-      "position": [ 850, 650 ]
+      "position": [ 1250, 650 ]
     },
     {
       "parameters": {
@@ -169,11 +230,51 @@
       "name": "Reponse_WhatsApp",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4,
-      "position": [ 1100, 200 ]
+      "position": [ 1500, 200 ]
     }
   ],
   "connections": {
     "Webhook WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Contient_Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contient_Image": {
+      "main": [
+        [
+          {
+            "node": "Get_Media_URL",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check Supabase Handoff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get_Media_URL": {
+      "main": [
+        [
+          {
+            "node": "Telecharger_Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telecharger_Image": {
       "main": [
         [
           {
