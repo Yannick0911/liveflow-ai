@@ -117,6 +117,59 @@
       "type": "n8n-nodes-langchain.toolHttpRequest",
       "typeVersion": 1,
       "position": [ 850, 450 ]
+    },
+    {
+      "parameters": {
+        "name": "Generer_Lien_Paiement",
+        "description": "Utilise cet outil uniquement lorsque le client confirme explicitement son intention d'acheter. Fournis le montant total. L'outil te retournera une URL de paiement que tu devras transmettre au client dans ton prochain message.",
+        "method": "POST",
+        "url": "https://api-sandbox.fedapay.com/v1/transactions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer {{$env[\"FEDAPAY_SECRET_KEY\"]}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"amount\": {{$fromAI('montant_total')}},\n  \"currency\": {\"iso\": \"XOF\"},\n  \"customer\": {\n    \"phone_number\": {\n      \"number\": \"{{ $('Webhook WhatsApp').item.json.body.entry[0].changes[0].value.messages[0].from }}\",\n      \"country\": \"CI\"\n    }\n  }\n}"
+      },
+      "id": "f8d9c1b2-9999-8888-7777-666655554444",
+      "name": "Generer_Lien_Paiement",
+      "type": "n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1,
+      "position": [ 850, 650 ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v18.0/{{$env[\"META_PHONE_NUMBER_ID\"]}}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer {{$env[\"META_API_TOKEN\"]}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $('Webhook WhatsApp').item.json.body.entry[0].changes[0].value.messages[0].from }}\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"{{ $json.output }}\"\n  }\n}",
+        "options": {}
+      },
+      "id": "e8d9c1b2-1111-2222-3333-444455556666",
+      "name": "Reponse_WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [ 1100, 200 ]
     }
   ],
   "connections": {
@@ -153,6 +206,17 @@
         ]
       ]
     },
+    "Agent IA": {
+      "main": [
+        [
+          {
+            "node": "Reponse_WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Consulter_Stock": {
       "main": [
         [
@@ -160,6 +224,17 @@
             "node": "Agent IA",
             "type": "main",
             "index": 1
+          }
+        ]
+      ]
+    },
+    "Generer_Lien_Paiement": {
+      "main": [
+        [
+          {
+            "node": "Agent IA",
+            "type": "main",
+            "index": 2
           }
         ]
       ]
