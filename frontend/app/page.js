@@ -1,16 +1,13 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { ShoppingBag, Plus, Box } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
+import { ShoppingBag, Box } from 'lucide-react';
+import { supabase } from '../lib/supabase';
+import AddProductForm from '../components/AddProductForm';
 
 export default function CataloguePage() {
   const [produits, setProduits] = useState([]);
   const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    fetchProduits();
-  }, []);
 
   const fetchProduits = async () => {
     try {
@@ -28,23 +25,25 @@ export default function CataloguePage() {
     }
   };
 
+  useEffect(() => {
+    fetchProduits();
+  }, []);
+
   const formatPrice = (priceInCents) => {
     return (priceInCents / 100).toLocaleString('fr-FR', { style: 'currency', currency: 'XOF' }).replace('XOF', 'FCFA');
   };
 
   return (
     <main className="p-6 max-w-md mx-auto min-h-[80vh]">
-      <header className="mb-8 pt-4 flex justify-between items-center">
-        <div>
-          <h1 className="text-2xl font-serif font-medium tracking-tight">Catalogue</h1>
-          <p className="text-sm text-gray-400 mt-1">Gestion de vos stocks en direct</p>
-        </div>
-        <button className="bg-accent hover:bg-accent-hover text-white p-3 rounded-full transition-transform active:scale-95 shadow-lg shadow-accent/20">
-          <Plus size={20} strokeWidth={2} />
-        </button>
+      <header className="mb-6 pt-4">
+        <h1 className="text-2xl font-serif font-medium tracking-tight">Catalogue</h1>
+        <p className="text-sm text-gray-400 mt-1">Gestion de vos stocks en direct</p>
       </header>
 
       <section className="pb-24">
+        {/* Intégration du composant d'Upload épuré */}
+        <AddProductForm onProductAdded={fetchProduits} />
+
         {loading ? (
           <div className="text-center text-sm text-gray-500 mt-10">Synchronisation du catalogue...</div>
         ) : produits.length > 0 ? (
