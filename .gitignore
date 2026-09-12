@@ -1,2 +1,9 @@
 .env.local
 frontend/.env.local
+
+node_modules/
+frontend/node_modules/
+.next/
+frontend/.next/
+dist/
+build/
