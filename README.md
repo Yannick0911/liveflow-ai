@@ -1,11 +1,11 @@
-# LiveFlow AI — Multimodal WhatsApp Order & Catalog Agent
+# LiveFlow AI | Multimodal WhatsApp Order & Catalog Agent
 
 ![n8n](https://img.shields.io/badge/Orchestration-n8n-EA4B71?style=flat-square&logo=n8n&logoColor=white)
 ![Gemini](https://img.shields.io/badge/AI-Gemini_Vision-4285F4?style=flat-square&logo=google&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Backend-Supabase-3ECF8E?style=flat-square&logo=supabase&logoColor=white)
 ![WhatsApp](https://img.shields.io/badge/Channel-WhatsApp_Cloud_API-25D366?style=flat-square&logo=whatsapp&logoColor=white)
 
-**LiveFlow AI** is an AI-powered **WhatsApp commerce agent** designed for merchants operating directly over WhatsApp. It turns unstructured customer messages — including **product photos and voice/text inquiries** — into structured orders and live catalog lookups.
+**LiveFlow AI** is an AI-powered **WhatsApp commerce agent** designed for merchants operating directly over WhatsApp. It turns unstructured customer messages | including **product photos and voice/text inquiries** | into structured orders and live catalog lookups.
 
 ---
 
@@ -52,4 +52,4 @@ flowchart LR
 
 ## Author
 
-Built by **Yannick Sica** — Full-Stack Engineer & AI-Native Solo Builder (Abidjan, Côte d'Ivoire).
+Built by **Yannick Sica** | Full-Stack Engineer & AI-Native Solo Builder (Abidjan, Côte d'Ivoire).
