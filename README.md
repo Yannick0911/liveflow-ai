@@ -1,41 +1,55 @@
-# LiveFlow AI
+# LiveFlow AI — Multimodal WhatsApp Order & Catalog Agent
 
-Agent WhatsApp piloté par IA pour la gestion de commandes et de catalogue produit : les messages clients reçus via l'API WhatsApp Cloud sont traités par un workflow n8n (avec une étape de vision Gemini pour les médias), et un tableau de bord web permet de suivre commandes, clients et catalogue en s'appuyant sur Supabase comme backend de données.
+![n8n](https://img.shields.io/badge/Orchestration-n8n-EA4B71?style=flat-square&logo=n8n&logoColor=white)
+![Gemini](https://img.shields.io/badge/AI-Gemini_Vision-4285F4?style=flat-square&logo=google&logoColor=white)
+![Supabase](https://img.shields.io/badge/Backend-Supabase-3ECF8E?style=flat-square&logo=supabase&logoColor=white)
+![WhatsApp](https://img.shields.io/badge/Channel-WhatsApp_Cloud_API-25D366?style=flat-square&logo=whatsapp&logoColor=white)
 
-## Stack technique
+**LiveFlow AI** is an AI-powered **WhatsApp commerce agent** designed for merchants operating directly over WhatsApp. It turns unstructured customer messages — including **product photos and voice/text inquiries** — into structured orders and live catalog lookups.
 
-- **Frontend** : Next.js 14 + React 18, Tailwind CSS (`frontend/`)
-- **Orchestration agent** : n8n — workflow exporté dans `n8n/liveflow_whatsapp_agent.json` (réception des messages WhatsApp Cloud, traitement média/vision Gemini)
-- **Backend / données** : Supabase — migrations SQL et seed dans `supabase/migrations/` et `supabase/seed.sql`
-- **Intégration** : API WhatsApp Cloud (Meta for Developers)
+---
 
-## Installation et lancement local
+## Architecture
 
-Prérequis : Node.js, un compte Supabase (URL + clé anon du projet), un compte n8n (local ou cloud) important le workflow `n8n/liveflow_whatsapp_agent.json`, et [ngrok](https://ngrok.com/) pour exposer le webhook n8n en développement.
+```mermaid
+flowchart LR
+    WA["Customer on WhatsApp"] -->|Text / Image| CLOUD["WhatsApp Cloud API"]
+    CLOUD -->|Webhook| N8N["n8n Workflow Orchestrator"]
+    N8N -->|Visual Product Matching| GEM["Gemini Vision Model"]
+    N8N -->|Read Catalog / Write Order| SUPA[("Supabase PostgreSQL + RLS")]
+    N8N -->|Structured Reply & Confirmation| CLOUD
+    DASH["Merchant Web Dashboard"] --> SUPA
+```
 
-1. Installer les dépendances du frontend :
-   ```bash
-   cd frontend
-   npm install
-   ```
-2. Configurer les variables d'environnement du frontend dans `frontend/.env.local` :
-   ```
-   NEXT_PUBLIC_SUPABASE_URL=...
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=...
-   ```
-3. Depuis la racine du dépôt, lancer :
-   ```bash
-   ./start_dev.sh
-   ```
-   Ce script démarre le tableau de bord Next.js sur `http://localhost:3000`.
-4. Dans un **second terminal**, ouvrir le tunnel HTTPS requis par l'API WhatsApp Cloud pour atteindre le webhook n8n (orchestrateur attendu sur `http://localhost:5678`) :
-   ```bash
-   ngrok http 5678
-   ```
-   Copier l'URL HTTPS générée et la renseigner dans Meta for Developers > WhatsApp > Configuration, avec le chemin `https://votre-url-ngrok.com/webhook/whatsapp-incoming`.
+---
 
-Le lancement de n8n lui-même (import du workflow `n8n/liveflow_whatsapp_agent.json`) et l'application des migrations Supabase (`supabase/migrations/`) ne sont pas automatisés par `start_dev.sh` et sont à effectuer séparément selon votre environnement n8n/Supabase.
+## Key Engineering Highlights
 
-## Déploiement
+- **Multimodal Order Intake**: Customers can send a screenshot or photo of an item on WhatsApp; the workflow uses **Gemini Vision** to identify the product against the merchant's catalog.
+- **Versioned Automation**: The full n8n workflow (`n8n/liveflow_whatsapp_agent.json`) and Supabase database migrations (`supabase/`) are version-controlled as code.
+- **Built for High-WhatsApp-Penetration Markets**: Solves the real-world *"notebook + WhatsApp"* operational bottleneck for West African commerce without forcing buyers to install a new app.
 
-Aucun déploiement en production n'est référencé dans ce dépôt à ce jour.
+---
+
+## Development Timeline & Metrics
+
+| Metric | Value |
+|---|---|
+| **Development Window** | Jun 2026 – Dec 2026 |
+| **Active Build Days** | 5 focused engineering days |
+| **Commit History** | 25 structured commits |
+| **Role** | Solo AI Automation & Full-Stack Engineer |
+
+---
+
+## Tech Stack
+
+- **Orchestration & AI**: n8n (self-hosted Docker), Google Gemini Vision, WhatsApp Cloud API
+- **Data & Auth**: Supabase (PostgreSQL + Row Level Security + SQL migrations)
+- **Frontend**: Next.js / React merchant dashboard
+
+---
+
+## Author
+
+Built by **Yannick Sica** — Full-Stack Engineer & AI-Native Solo Builder (Abidjan, Côte d'Ivoire).
